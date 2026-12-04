@@ -21,6 +21,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Windows는 파이프 입출력의 기본 인코딩이 cp949라, UTF-8을 기대하는 Claude Code와 한글이 깨진다
+sys.stdin.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
+
 DB = ROOT / os.environ.get("APP_DB", "data/app.db")
 MAX_ROWS = 50
 
