@@ -10,9 +10,13 @@
   seed        샘플 데이터 넣기
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+# Windows는 파이프 입출력의 기본 인코딩이 cp949라 한글이 깨진다 → 하위 프로세스도 UTF-8로
+UTF8_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 
 ROOT = Path(__file__).resolve().parent
 PY = sys.executable
@@ -41,7 +45,7 @@ def main() -> int:
     if task == "test-hooks" and not (ROOT / "tests" / "test_hooks.py").exists():
         print("tests/test_hooks.py 가 없습니다.")
         return 1
-    return subprocess.call(TASKS[task], cwd=ROOT)
+    return subprocess.call(TASKS[task], cwd=ROOT, env=UTF8_ENV)
 
 
 if __name__ == "__main__":
