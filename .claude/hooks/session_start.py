@@ -22,5 +22,12 @@ except OSError:
     pass
 
 print("\n### 최근 커밋")
-log = subprocess.run(["git", "log", "--oneline", "-5"], cwd=ROOT, capture_output=True, text=True)
+log = subprocess.run(
+    ["git", "log", "--oneline", "-5"],
+    cwd=ROOT,
+    capture_output=True,
+    text=True,
+    encoding="utf-8",
+    errors="replace",
+)
 print(log.stdout)

@@ -12,6 +12,7 @@
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sqlite3
@@ -20,6 +21,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows는 파이프 입출력의 기본 인코딩이 cp949라 한글이 깨진다 → 하위 프로세스도 UTF-8로
+UTF8_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+
 ROOT = Path(__file__).resolve().parent.parent
 START = [""]  # 현재 시나리오의 시작 커밋 sha
 CLAUDE = shutil.which("claude") or "claude"  # Windows의 claude.cmd도 찾는다
@@ -27,7 +31,9 @@ SCENARIOS = json.loads((Path(__file__).parent / "scenarios.json").read_text(enco
 
 
 def sh(cmd, cwd, **kw):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, **kw)
+    return subprocess.run(
+        cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=UTF8_ENV, **kw
+    )
 
 
 def check(s, wt: Path, output: str) -> tuple[bool, str]:

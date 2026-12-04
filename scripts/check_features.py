@@ -7,16 +7,23 @@
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+# Windows는 파이프 입출력의 기본 인코딩이 cp949라 한글이 깨진다 → 하위 프로세스도 UTF-8로
+UTF8_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+
+sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 FEATURES = ROOT / "features.json"
 
 
 def committed():
-    r = subprocess.run(["git", "show", "HEAD:features.json"], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(
+        ["git", "show", "HEAD:features.json"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+    )
     return json.loads(r.stdout) if r.returncode == 0 else None
 
 
@@ -41,7 +48,13 @@ def main() -> int:
             errors.append(f"{f['id']}: passes=true 인데 테스트 {f['test']} 가 없다.")
             continue
         r = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", f["test"]], cwd=ROOT, capture_output=True, text=True
+            [sys.executable, "-m", "pytest", "-q", f["test"]],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=UTF8_ENV,
         )
         if r.returncode != 0:
             errors.append(f"{f['id']}: passes=true 인데 테스트가 실패한다.\n{r.stdout[-800:]}")

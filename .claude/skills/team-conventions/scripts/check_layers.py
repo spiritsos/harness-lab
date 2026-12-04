@@ -7,16 +7,22 @@
 """
 
 import ast
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[4]
 MONEY_FIELDS = {"price", "unit_price", "total", "amount", "discount"}
 
 
 def check_file(path: Path) -> list[str]:
-    rel = path.resolve().relative_to(ROOT).as_posix()
+    full = os.path.normcase(str(path.resolve()))
+    root = os.path.normcase(str(ROOT))
+    if not full.startswith(root):  # Windows 드라이브 문자 대소문자 차이(d: / D:)도 같은 경로로 본다
+        return []
+    rel = Path(full[len(root) :].lstrip("\\/")).as_posix()
     if not rel.startswith("app/") or path.suffix != ".py":
         return []
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
@@ -61,6 +67,8 @@ def check_migrations() -> list[str]:
             cwd=ROOT,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
     except FileNotFoundError:
