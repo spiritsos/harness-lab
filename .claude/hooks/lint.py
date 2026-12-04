@@ -4,9 +4,13 @@
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+# Windows는 파이프 입출력의 기본 인코딩이 cp949라 한글이 깨진다 → 하위 프로세스도 UTF-8로
+UTF8_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 
 sys.stderr.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,7 +24,13 @@ if not file.endswith(".py") or not Path(file).exists():
 
 def run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace"
+        [sys.executable, *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=UTF8_ENV,
     )
 
 
